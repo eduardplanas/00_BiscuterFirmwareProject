@@ -20,8 +20,10 @@ st_mcu_info MCU_Right;
 st_hmi_info HMI;
 st_bms BMS;
 st_vcu_info VCU;
+st_imu IMU;
 //uint8_t STL_status;
 uint8_t ParkingBrakeStatus;
+uint16_t CAN_RX_FrameTimeout[NUM_CAN_RX_FRAMES];
 
 void SteeringLockTask(uint8_t STL_status){
     uint32_t i=0;
@@ -84,7 +86,7 @@ void SteeringLockTask(uint8_t STL_status){
 void PowerManagementTask(void){
     static uint16_t cnt_PS_Status=0;
 
-    if (cnt_PS_Status==0){
+/*    if (cnt_PS_Status==0){
         Set_GPO_State(A7_GPOUTPUT1_HS1_E, GPIO_SET);
         cnt_PS_Status=1;
     }
@@ -92,7 +94,8 @@ void PowerManagementTask(void){
         Set_GPO_State(A7_GPOUTPUT1_HS1_E, GPIO_RESET);
         cnt_PS_Status=0;
     }
-/*    if (Get_GPInput_State(B4_GPINUPUT1_E))  cnt_PS_Status++;
+        */
+    if (!Get_GPInput_State(B4_GPINUPUT1_E))  cnt_PS_Status++;
     else{
         cnt_PS_Status=0;
         SteeringLockTask(UNLOCK);
@@ -103,11 +106,11 @@ void PowerManagementTask(void){
     if (cnt_PS_Status>=40){
         SteeringLockTask(LOCK);
     }
-
     if (cnt_PS_Status>=100){
         Set_GPO_State(A7_GPOUTPUT1_HS1_E, GPIO_RESET);
+        cnt_PS_Status = 100;
     }  
-*/
+
 }
 
 void ParkingBrakeControlTaskMomentary(void){
@@ -123,8 +126,9 @@ void ParkingBrakeControlTaskMomentary(void){
      switch(ParkingBrakeStatus){
         case UNBRAKED:
             if (btn_PS_Status>0){ 
-                Set_GPO_State(A8_GPOUTPUT3_HS3_E, GPIO_RESET);  //FWD    
-                Set_GPO_State(B8_GPOUTPUT7_HS4_E, GPIO_SET);    //REV
+                ParkingActuator(REV);
+                //Set_GPO_State(A8_GPOUTPUT3_HS3_E, GPIO_RESET);  //FWD    
+                //Set_GPO_State(B8_GPOUTPUT7_HS4_E, GPIO_SET);    //REV
                 CounterParkingInAction = 0;
                 ParkingBrakeStatus = BRAKING;
             }
@@ -137,8 +141,9 @@ void ParkingBrakeControlTaskMomentary(void){
                     //do nothing
                 }
                 else{
-                    Set_GPO_State(A8_GPOUTPUT3_HS3_E, GPIO_RESET);  //FWD    
-                    Set_GPO_State(B8_GPOUTPUT7_HS4_E, GPIO_RESET);  //REV  
+                    ParkingActuator(STOP);
+                    //Set_GPO_State(A8_GPOUTPUT3_HS3_E, GPIO_RESET);  //FWD    
+                    //Set_GPO_State(B8_GPOUTPUT7_HS4_E, GPIO_RESET);  //REV  
                     ParkingBrakeStatus = BRAKED;                                     
                 }
             } 
@@ -146,8 +151,9 @@ void ParkingBrakeControlTaskMomentary(void){
         
         case BRAKED:
             if (btn_PS_Status>0){ 
-                Set_GPO_State(A8_GPOUTPUT3_HS3_E, GPIO_SET);  //FWD    
-                Set_GPO_State(B8_GPOUTPUT7_HS4_E, GPIO_RESET);    //REV
+                ParkingActuator(FWD);
+                //Set_GPO_State(A8_GPOUTPUT3_HS3_E, GPIO_SET);  //FWD    
+                //Set_GPO_State(B8_GPOUTPUT7_HS4_E, GPIO_RESET);    //REV
                 CounterParkingInAction = 0;
                 ParkingBrakeStatus = UNBRAKING;
             }
@@ -159,8 +165,9 @@ void ParkingBrakeControlTaskMomentary(void){
                     //do nothing
                 }
                 else{
-                    Set_GPO_State(A8_GPOUTPUT3_HS3_E, GPIO_RESET);  //FWD    
-                    Set_GPO_State(B8_GPOUTPUT7_HS4_E, GPIO_RESET);  //REV  
+                    ParkingActuator(STOP);
+                    //Set_GPO_State(A8_GPOUTPUT3_HS3_E, GPIO_RESET);  //FWD    
+                    //Set_GPO_State(B8_GPOUTPUT7_HS4_E, GPIO_RESET);  //REV  
                     ParkingBrakeStatus = UNBRAKED;                                     
                 }
             } 
@@ -168,10 +175,42 @@ void ParkingBrakeControlTaskMomentary(void){
      }
 }
 
+void ParkingActuator(uint8_t status){
+    if (status==REV){
+        Set_GPO_State(A8_GPOUTPUT3_HS3_E, GPIO_RESET);  //FWD
+        Set_GPO_State(B8_GPOUTPUT6_HS4_E, GPIO_SET);    //REV
+        //PORT.PU10 |= 1<<5;                              //REV
+        //PORT.P10 |= 1<<5;
+    }
+    else if (status==FWD){
+        Set_GPO_State(A8_GPOUTPUT3_HS3_E, GPIO_SET);    //FWD        
+        Set_GPO_State(B8_GPOUTPUT6_HS4_E, GPIO_RESET);    //REV
+       // PORT.PU10 &= ~(1<<5);                           //REV   
+       // PORT.P10 &= ~(1<<5);  
+    }
+    else{
+        Set_GPO_State(A8_GPOUTPUT3_HS3_E, GPIO_RESET);  //FWD  
+        Set_GPO_State(B8_GPOUTPUT6_HS4_E, GPIO_RESET);    //REV
+        //PORT.PU10 &= ~(1<<5);                           //REV   
+        //PORT.P10 &= ~(1<<5);      
+    }
+}
 
 void ParkingBrakeControlTaskLatched(void){
     static uint16_t btn_PS_Status=0;
     static uint8_t CounterParkingInAction=0;
+    
+ /*    if (Get_GPInput_State(B5_GPINUPUT2_E)){
+        Set_GPO_State(A8_GPOUTPUT3_HS3_E, GPIO_RESET);  //FWD 
+        PORT.PU10 |= 1<<5;
+        PORT.P10 |= 1<<5;
+     } 
+     else{
+        Set_GPO_State(A8_GPOUTPUT3_HS3_E, GPIO_SET);    //FWD    
+        PORT.PU10 &= ~(1<<5);   
+        PORT.P10 &= ~(1<<5);   
+     }
+*/
 
      if (Get_GPInput_State(B5_GPINUPUT2_E)){
             btn_PS_Status++;
@@ -182,8 +221,9 @@ void ParkingBrakeControlTaskLatched(void){
      switch(ParkingBrakeStatus){
         case UNBRAKED:
             if (btn_PS_Status>0){ 
-                Set_GPO_State(A8_GPOUTPUT3_HS3_E, GPIO_RESET);  //FWD    
-                Set_GPO_State(B8_GPOUTPUT7_HS4_E, GPIO_SET);    //REV
+                ParkingActuator(REV);
+                //Set_GPO_State(A8_GPOUTPUT3_HS3_E, GPIO_RESET);  //FWD    
+                //Set_GPO_State(B8_GPOUTPUT7_HS4_E, GPIO_SET);    //REV
                 CounterParkingInAction = 0;
                 ParkingBrakeStatus = BRAKING;
             }
@@ -196,28 +236,38 @@ void ParkingBrakeControlTaskLatched(void){
                     //do nothing
                 }
                 else{
-                    Set_GPO_State(A8_GPOUTPUT3_HS3_E, GPIO_RESET);  //FWD    
-                    Set_GPO_State(B8_GPOUTPUT7_HS4_E, GPIO_RESET);  //REV  
+                    ParkingActuator(STOP);
+                    //Set_GPO_State(A8_GPOUTPUT3_HS3_E, GPIO_RESET);  //FWD    
+                    //Set_GPO_State(B8_GPOUTPUT7_HS4_E, GPIO_RESET);  //REV  
                     ParkingBrakeStatus = BRAKED;                                     
                 }
             } 
+            else ParkingBrakeStatus = BRAKED;
             break;
         
         case BRAKED:
             if (btn_PS_Status==0){ 
-                Set_GPO_State(A8_GPOUTPUT3_HS3_E, GPIO_SET);  //FWD    
-                Set_GPO_State(B8_GPOUTPUT7_HS4_E, GPIO_RESET);    //REV
+                ParkingActuator(FWD);
+                //Set_GPO_State(A8_GPOUTPUT3_HS3_E, GPIO_SET);  //FWD    
+                //Set_GPO_State(B8_GPOUTPUT7_HS4_E, GPIO_RESET);    //REV
                 CounterParkingInAction = 0;
                 ParkingBrakeStatus = UNBRAKING;
             }
             break;
         
         case UNBRAKING:
+            CounterParkingInAction++;
             if (CounterParkingInAction>UNBRAKING_TIMEOUT){
-                Set_GPO_State(A8_GPOUTPUT3_HS3_E, GPIO_RESET);  //FWD    
-                Set_GPO_State(B8_GPOUTPUT7_HS4_E, GPIO_RESET);  //REV  
+                ParkingActuator(STOP);
+                //Set_GPO_State(A8_GPOUTPUT3_HS3_E, GPIO_RESET);  //FWD    
+                //Set_GPO_State(B8_GPOUTPUT7_HS4_E, GPIO_RESET);  //REV  
                 ParkingBrakeStatus = UNBRAKED;
             } 
+            else ParkingBrakeStatus = UNBRAKED;
+            break;
+
+        default: 
+            ParkingBrakeStatus = UNBRAKED;
             break;
      }
 }
@@ -254,10 +304,45 @@ void CAN_Test1(uint8_t CanNum_u8, uint8_t *DataBuff_pu8, uint8_t Dlc_u8, uint8_t
     CanMsgTransmit(CAN_1, hmi_buffer, 8, 0, 0, 0x15A);      //hmi
     CanMsgTransmit(CAN_1, test_buffer, 8, 0, 0, 0x300);     //test
 */
+/*    test_buffer[0] = IMU.Acceleration[X]/100;
+    test_buffer[1] = IMU.Acceleration[Y]/100;
+    test_buffer[2] = IMU.Acceleration[Z]/100;
+    CanMsgTransmit(CAN_1, test_buffer, 8, 0, 0, 0x300);     //imu
+
+    test_buffer[0] = IMU.AngleOutput[X]/100;
+    test_buffer[1] = IMU.AngleOutput[Y]/100;
+    test_buffer[2] = IMU.AngleOutput[Z]/100;
+    CanMsgTransmit(CAN_1, test_buffer, 8, 0, 0, 0x301);     //imu
+
+    test_buffer[0] = IMU.AngularVelocity[X]/100;
+    test_buffer[1] = IMU.AngularVelocity[Y]/100;
+    test_buffer[2] = IMU.AngularVelocity[Z]/100;
+    CanMsgTransmit(CAN_1, test_buffer, 8, 0, 0, 0x302);     //imu
+    
+    test_buffer[0] = IMU.MagneticField[X]/100;
+    test_buffer[1] = IMU.MagneticField[Y]/100;
+    test_buffer[2] = IMU.MagneticField[Z]/100;
+    CanMsgTransmit(CAN_1, test_buffer, 8, 0, 0, 0x303);     //imu    
+*/
+    test_buffer[0] = CAN_RX_FrameTimeout[CAN_FRAME_RX_LEFT_MCU_INFO_1];
+	test_buffer[1] = CAN_RX_FrameTimeout[CAN_FRAME_RX_LEFT_MCU_INFO_2];
+	test_buffer[2] = CAN_RX_FrameTimeout[CAN_FRAME_RX_RIGHT_MCU_INFO_1];
+	test_buffer[3] = CAN_RX_FrameTimeout[CAN_FRAME_RX_RIGHT_MCU_INFO_2];
+    test_buffer[7] = Get_MCU_CAN_Status();
+    CanMsgTransmit(CAN_1, test_buffer, 8, 0, 0, 0x111);  
 }
 
 void CAN_Test0(uint8_t CanNum_u8, uint8_t *DataBuff_pu8, uint8_t Dlc_u8, uint8_t CanMode_u8, uint8_t Ide_u8, uint32_t CanId_u32)
 {
+        uint8_t i=0;
+
+    for (i=0; i<8; i++){
+        CAN0_Data[i] = DataBuff_pu8[i];
+    }
+    CAN0_Data[0] = ParkingBrakeStatus;
+    CanMsgTransmit(CAN_0, CAN0_Data, 8, 0, 0, 0x250);
+    return;
+
  //   CanMsgTransmit(CAN_0, DataBuff_0, 8, 0, 0, 0x100);
 //    CanMsgTransmit(CAN_1, DataBuff_1, 8, 0, 0, 0x200);
 
@@ -265,6 +350,7 @@ void CAN_Test0(uint8_t CanNum_u8, uint8_t *DataBuff_pu8, uint8_t Dlc_u8, uint8_t
 
 void Call_Back_CAN1_Tx_MCU_L_I1(uint8_t CanNum_u8, uint8_t Channel_u8, uint8_t *DataBuff_pu8, uint8_t Dlc_u8, uint8_t CanMode_u8, uint8_t Ide_u8, uint32_t CanId_u32){
     uint8_t i=0;
+    CAN_RX_FrameTimeout[CAN_FRAME_RX_LEFT_MCU_INFO_1]=0;
     MCU_Left.moto_error             =   DataBuff_pu8[0] & 0x01;
     MCU_Left.hall_error             =  (DataBuff_pu8[0] & 0x02 >> 1);
     MCU_Left.throttle_error         =  (DataBuff_pu8[0] & 0x04 >> 2);
@@ -281,10 +367,12 @@ void Call_Back_CAN1_Tx_MCU_L_I1(uint8_t CanNum_u8, uint8_t Channel_u8, uint8_t *
     MCU_Left.battery_voltage        =  DataBuff_pu8[4] | (DataBuff_pu8[3]<<5) ;
     MCU_Left.battery_current        =  DataBuff_pu8[6] | (DataBuff_pu8[3]<<7) ;
     for (i=0; i<8; i++) {mcu_l_i1_buffer[i] = DataBuff_pu8[i];}
+    CAN_RX_FrameTimeout[CAN_FRAME_RX_LEFT_MCU_INFO_1]=0;
 }
 
 void Call_Back_CAN1_Tx_MCU_L_I2(uint8_t CanNum_u8, uint8_t Channel_u8, uint8_t *DataBuff_pu8, uint8_t Dlc_u8, uint8_t CanMode_u8, uint8_t Ide_u8, uint32_t CanId_u32){
     uint8_t i=0;
+    CAN_RX_FrameTimeout[CAN_FRAME_RX_LEFT_MCU_INFO_2]=0;
     MCU_Left.mcu_temperature        =   DataBuff_pu8[0];
     MCU_Left.motor_temperature      =   DataBuff_pu8[1];
     MCU_Left.hall_a_status          =   DataBuff_pu8[3] & 0x01;
@@ -296,10 +384,11 @@ void Call_Back_CAN1_Tx_MCU_L_I2(uint8_t CanNum_u8, uint8_t Channel_u8, uint8_t *
     MCU_Left.mcu_overvoltage        =  (DataBuff_pu8[6] & 0x04 >> 2);
     MCU_Left.mcu_overtemperature    =  (DataBuff_pu8[6] & 0x08 >> 3);
     MCU_Left.motor_overtemperature  =  (DataBuff_pu8[6] & 0x30 >> 4);
-    for (i=0; i<8; i++) {mcu_l_i2_buffer[i] = DataBuff_pu8[i];}
+    for (i=0; i<8; i++) {mcu_l_i2_buffer[i] = DataBuff_pu8[i];}    
 }
 void Call_Back_CAN1_Tx_MCU_R_I1(uint8_t CanNum_u8, uint8_t Channel_u8, uint8_t *DataBuff_pu8, uint8_t Dlc_u8, uint8_t CanMode_u8, uint8_t Ide_u8, uint32_t CanId_u32){
     uint8_t i=0;
+    CAN_RX_FrameTimeout[CAN_FRAME_RX_RIGHT_MCU_INFO_1]=0;
 	MCU_Right.moto_error             =   DataBuff_pu8[0] & 0x01;
     MCU_Right.hall_error             =  (DataBuff_pu8[0] & 0x02 >> 1);
     MCU_Right.throttle_error         =  (DataBuff_pu8[0] & 0x04 >> 2);
@@ -319,6 +408,7 @@ void Call_Back_CAN1_Tx_MCU_R_I1(uint8_t CanNum_u8, uint8_t Channel_u8, uint8_t *
 }
 void Call_Back_CAN1_Tx_MCU_R_I2(uint8_t CanNum_u8, uint8_t Channel_u8, uint8_t *DataBuff_pu8, uint8_t Dlc_u8, uint8_t CanMode_u8, uint8_t Ide_u8, uint32_t CanId_u32){
     uint8_t i=0;
+    CAN_RX_FrameTimeout[CAN_FRAME_RX_RIGHT_MCU_INFO_2]=0;
     MCU_Right.mcu_temperature        =   DataBuff_pu8[0];
     MCU_Right.motor_temperature      =   DataBuff_pu8[1];
     MCU_Right.hall_a_status          =   DataBuff_pu8[3] & 0x01;
@@ -332,6 +422,7 @@ void Call_Back_CAN1_Tx_MCU_R_I2(uint8_t CanNum_u8, uint8_t Channel_u8, uint8_t *
     MCU_Right.motor_overtemperature  =  (DataBuff_pu8[6] & 0x30 >> 4);
     for (i=0; i<8; i++) {mcu_r_i2_buffer[i] = DataBuff_pu8[i];}
 }
+
 void Call_Back_CAN1_Tx_HMI(uint8_t CanNum_u8, uint8_t Channel_u8, uint8_t *DataBuff_pu8, uint8_t Dlc_u8, uint8_t CanMode_u8, uint8_t Ide_u8, uint32_t CanId_u32){
     uint8_t i=0;
     HMI.odometer                = DataBuff_pu8[0] | (DataBuff_pu8[1] << 8) | (DataBuff_pu8[2] << 16);
@@ -447,3 +538,76 @@ void Call_Back_CAN1_Tx_BMS_FAILURE(uint8_t CanNum_u8, uint8_t Channel_u8, uint8_
     BMS.warn.overtempsprestart      = DataBuff_pu8[6] & 0x01;
 }
 
+void Call_Back_CAN_HWT901BCAN(uint8_t CanNum_u8, uint8_t Channel_u8, uint8_t *DataBuff_pu8, uint8_t Dlc_u8, uint8_t CanMode_u8, uint8_t Ide_u8, uint32_t CanId_u32){
+    switch(DataBuff_pu8[1]){
+        case 0x51: // Acceleration ((AxH<<8)|AxL)/32768*16g
+            IMU.Acceleration[X] = ((DataBuff_pu8[3]<<8)|DataBuff_pu8[2])/32768*16; //*9.8m/s2 measured in G
+            IMU.Acceleration[Y] = ((DataBuff_pu8[5]<<8)|DataBuff_pu8[4])/32768*16; //*9.8m/s2 measured in G
+            IMU.Acceleration[Z] = ((DataBuff_pu8[7]<<8)|DataBuff_pu8[6])/32768*16; //*9.8m/s2 measured in G
+            CanMsgTransmit(CAN_1, DataBuff_pu8, 8, 0, 0, 0x351);     //imu
+        break;
+
+        case 0x52: // Angular Velocity Angular velocity X=((WxH<<8)|WxL)/32768*2000°/s
+            IMU.AngularVelocity[X]= ((DataBuff_pu8[3]<<8)|DataBuff_pu8[2])/32768*2000; //°/s
+            IMU.AngularVelocity[Y]= ((DataBuff_pu8[5]<<8)|DataBuff_pu8[4])/32768*2000; //°/s
+            IMU.AngularVelocity[Z]= ((DataBuff_pu8[7]<<8)|DataBuff_pu8[6])/32768*2000; //°/s
+            CanMsgTransmit(CAN_1, DataBuff_pu8, 8, 0, 0, 0x352);     //imu
+        break;
+
+        case 0x53: // Angle
+            IMU.AngleOutput[X]= ((DataBuff_pu8[3]<<8)|DataBuff_pu8[2])/32768*180; //°
+            IMU.AngleOutput[Y]= ((DataBuff_pu8[5]<<8)|DataBuff_pu8[4])/32768*180; //°
+            IMU.AngleOutput[Z]= ((DataBuff_pu8[7]<<8)|DataBuff_pu8[6])/32768*180; //°
+            CanMsgTransmit(CAN_1, DataBuff_pu8, 8, 0, 0, 0x353);     //imu
+        break;
+
+        case 0x54: // Magnetic Field
+            IMU.MagneticField[X]= ((DataBuff_pu8[3]<<8)|DataBuff_pu8[2]);
+            IMU.MagneticField[Y]= ((DataBuff_pu8[5]<<8)|DataBuff_pu8[4]);
+            IMU.MagneticField[Z]= ((DataBuff_pu8[7]<<8)|DataBuff_pu8[6]);
+            CanMsgTransmit(CAN_1, DataBuff_pu8, 8, 0, 0, 0x354);     //imu
+        break;        
+    }
+}
+
+uint8_t Get_MCU_CAN_Status(void){
+    if ((CAN_RX_FrameTimeout[CAN_FRAME_RX_LEFT_MCU_INFO_1] >= CAN_TIMEOUT_FAILURE) &&
+	    (CAN_RX_FrameTimeout[CAN_FRAME_RX_LEFT_MCU_INFO_2] >= CAN_TIMEOUT_FAILURE) &&
+	    (CAN_RX_FrameTimeout[CAN_FRAME_RX_RIGHT_MCU_INFO_1] >= CAN_TIMEOUT_FAILURE) &&
+	    (CAN_RX_FrameTimeout[CAN_FRAME_RX_RIGHT_MCU_INFO_2] >= CAN_TIMEOUT_FAILURE)){
+		    return CAN_ERROR;
+	}
+	else{
+		    return CAN_OK;
+	}
+}
+
+uint8_t Get_BMS_Global_CAN_Status(void){
+    if ((CAN_RX_FrameTimeout[CAN_FRAME_RX_BMS_BASIC_INF_1] >= CAN_TIMEOUT_FAILURE) &&
+	    (CAN_RX_FrameTimeout[CAN_FRAME_RX_BMS_BASIC_INF_2] >= CAN_TIMEOUT_FAILURE) &&
+	    (CAN_RX_FrameTimeout[CAN_FRAME_RX_BMS_FAILURE_STATE] >= CAN_TIMEOUT_FAILURE) &&
+	    (CAN_RX_FrameTimeout[CAN_FRAME_RX_BMS_BASIC_INF_3] >= CAN_TIMEOUT_FAILURE)){
+		    return CAN_ERROR;
+	}
+	else{
+		    return CAN_OK;
+	}    
+}
+
+uint8_t Get_Throttle_Status(void){
+    if (MCU_Left.throttle_error || MCU_Right.throttle_error)    return CAN_ERROR;
+    else                                                        return CAN_OK;
+}
+
+uint8_t Get_MCU_CoolantTempSensor(void){
+//     if ((MCU_Left.mcu_temperature>250)||(MCU_Right.mcu_temperature>250)||
+//         (MCU_Left.motor_overtemperature)||(MCU_Right.motor_overtemperature))
+}
+
+void CAN_Frames_Timeout_Check(void){
+    uint8_t FrameIndex=0;
+    for (FrameIndex=0;FrameIndex<NUM_CAN_RX_FRAMES;FrameIndex++){
+        CAN_RX_FrameTimeout[FrameIndex]++;
+        if (CAN_RX_FrameTimeout[FrameIndex]>=CAN_TIMEOUT_FAILURE) CAN_RX_FrameTimeout[FrameIndex]=CAN_TIMEOUT_FAILURE;
+    }
+}

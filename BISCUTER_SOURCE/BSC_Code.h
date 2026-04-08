@@ -20,22 +20,46 @@ typedef enum
 #define BRAKING_TIMEOUT 100
 #define UNBRAKING_TIMEOUT 100
 
-#define MSG_ID_LEFT_MCU_INFO_1      0x10261012
-#define MSG_ID_LEFT_MCU_INFO_2      0x10261013
-#define MSG_ID_RIGHT_MCU_INFO_1     0x10261022
-#define MSG_ID_RIGHT_MCU_INFO_2     0x10261023
-#define MSG_ID_HMI_INFO             0x1026105A
-#define MSG_ID_BMS_BASIC_INF_1      0x101
-#define MSG_ID_BMS_BASIC_INF_2      0x201
-#define MSG_ID_BMS_FAILURE_STATE    0x301
-#define MSG_ID_BMS_BASIC_INF_3      0x401
+#define STOP    0
+#define FWD     1
+#define REV     2
 
-#define CAN_MSG_ID_OBDII_PID_REQUEST			0x7DF
-#define CAN_MSG_ID_OBDII_PID_CONSECUTIVE		0x7E0
-#define CAN_MSG_ID_OBDII_PID_REPLY				0x7E8
+
+#define MSG_ID_LEFT_MCU_INFO_1              0x10261012
+#define MSG_ID_LEFT_MCU_INFO_2              0x10261013
+#define MSG_ID_RIGHT_MCU_INFO_1             0x10261022
+#define MSG_ID_RIGHT_MCU_INFO_2             0x10261023
+#define MSG_ID_HMI_INFO                     0x1026105A
+#define MSG_ID_BMS_BASIC_INF_1              0x101
+#define MSG_ID_BMS_BASIC_INF_2              0x201
+#define MSG_ID_BMS_FAILURE_STATE            0x301
+#define MSG_ID_BMS_BASIC_INF_3              0x401
+
+typedef enum
+{
+ CAN_FRAME_RX_LEFT_MCU_INFO_1=0,
+ CAN_FRAME_RX_LEFT_MCU_INFO_2,
+ CAN_FRAME_RX_RIGHT_MCU_INFO_1,
+ CAN_FRAME_RX_RIGHT_MCU_INFO_2,
+ CAN_FRAME_RX_HMI_INFO,
+ CAN_FRAME_RX_BMS_BASIC_INF_1,
+ CAN_FRAME_RX_BMS_BASIC_INF_2,
+ CAN_FRAME_RX_BMS_FAILURE_STATE,
+ CAN_FRAME_RX_BMS_BASIC_INF_3,
+ NUM_CAN_RX_FRAMES
+} RX_CAN_Frames_typedef;
+
+
+#define CAN_MSG_ID_OBDII_PID_REQUEST		0x7DF
+#define CAN_MSG_ID_OBDII_PID_CONSECUTIVE	0x7E0
+#define CAN_MSG_ID_OBDII_PID_REPLY			0x7E8
+
+#define CAN_MSG_HWT901BCAN                  0x050
 
 #define CAN_OK		0
 #define CAN_ERROR	1
+
+#define CAN_TIMEOUT_FAILURE 30
 
 typedef struct{
     uint8_t moto_error:1;
@@ -170,14 +194,32 @@ typedef struct{
 
 typedef struct{
     uint32_t cvn[4];
-    uint16_t calid[32];
+    uint16_t calid[17];
     uint8_t vin[17];
+    uint32_t Odometer;
+	uint8_t Speed;
 }st_vcu_info;
+
+typedef struct{
+    uint16_t Acceleration[3];
+    uint16_t AngularVelocity[3];
+    uint16_t AngleOutput[3];
+    uint16_t MagneticField[3];
+}st_imu;
+
+typedef enum
+{
+    X = 0,
+    Y,
+    Z
+} axis_typedef;
 
 extern void SteeringLockTask(uint8_t STL_status);
 extern void PowerManagementTask(void);
+extern void ParkingActuator(uint8_t status);
 extern void ParkingBrakeControlTaskMomentary(void);
 extern void ParkingBrakeControlTaskLatched(void);
+
 extern void Call_Back_CAN0_Tx_Test(uint8_t CanNum_u8, uint8_t Channel_u8, uint8_t *DataBuff_pu8, uint8_t Dlc_u8, uint8_t CanMode_u8, uint8_t Ide_u8, uint32_t CanId_u32);
 extern void Call_Back_CAN1_Tx_Test(uint8_t CanNum_u8, uint8_t Channel_u8, uint8_t *DataBuff_pu8, uint8_t Dlc_u8, uint8_t CanMode_u8, uint8_t Ide_u8, uint32_t CanId_u32);
 extern void CAN_Test1(uint8_t CanNum_u8, uint8_t *DataBuff_pu8, uint8_t Dlc_u8, uint8_t CanMode_u8, uint8_t Ide_u8, uint32_t CanId_u32);
@@ -191,5 +233,8 @@ void Call_Back_CAN1_Tx_BMS_INF_1(uint8_t CanNum_u8, uint8_t Channel_u8, uint8_t 
 void Call_Back_CAN1_Tx_BMS_INF_2(uint8_t CanNum_u8, uint8_t Channel_u8, uint8_t *DataBuff_pu8, uint8_t Dlc_u8, uint8_t CanMode_u8, uint8_t Ide_u8, uint32_t CanId_u32);
 void Call_Back_CAN1_Tx_BMS_INF_3(uint8_t CanNum_u8, uint8_t Channel_u8, uint8_t *DataBuff_pu8, uint8_t Dlc_u8, uint8_t CanMode_u8, uint8_t Ide_u8, uint32_t CanId_u32);
 void Call_Back_CAN1_Tx_BMS_FAILURE(uint8_t CanNum_u8, uint8_t Channel_u8, uint8_t *DataBuff_pu8, uint8_t Dlc_u8, uint8_t CanMode_u8, uint8_t Ide_u8, uint32_t CanId_u32);
+void Call_Back_CAN_HWT901BCAN(uint8_t CanNum_u8, uint8_t Channel_u8, uint8_t *DataBuff_pu8, uint8_t Dlc_u8, uint8_t CanMode_u8, uint8_t Ide_u8, uint32_t CanId_u32);
+uint8_t Get_MCU_CAN_Status(void);
+void CAN_Frames_Timeout_Check(void);
 
 #endif /* BSC_CODE */

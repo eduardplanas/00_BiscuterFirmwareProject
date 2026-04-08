@@ -57,8 +57,8 @@
 
 /*****************************************	OBD parameters	*****************************************/
 
-#define MP_OBD_SIZE				10				//(n)	Número de errores que se pueden almacenar
-#define MP_OBDDefinedErrorCount	10		//Número de erroes de la plantilla OBD
+#define MP_OBD_SIZE				6		//(n)	Number of errors to be stored
+#define MP_OBDDefinedErrorCount	6		//Number of errors from the OBD template
 
 //Vector de error, común para OBD custom e ISO
 #define MP_OBD_VECTOR_WIDTH 8	//Campos del vector de errores
@@ -125,16 +125,7 @@ typedef struct{
 }OBDFrame_struct;
 
 // OBD Configuration
-//
-////#define OBD_ERR_0_ENABLE
-#define OBD_ERR_1_ENABLE
-#define OBD_ERR_2_ENABLE //Battery 1 communication failure
-#define OBD_ERR_3_ENABLE
-#define OBD_ERR_4_ENABLE
-#define OBD_ERR_5_ENABLE
-#define OBD_ERR_6_ENABLE
-#define OBD_ERR_7_ENABLE
-#define OBD_ERR_8_ENABLE
+
 
 
 //https://piembsystech.com/diagnostic-trouble-codes-dtc-a-guide-for-automotive-professionals/?utm_content=cmp-true
@@ -166,9 +157,10 @@ typedef struct{
 /**********************************************************************************/
 
 
-void OBDII_Task (void);
-void GetCurrentDTCs(uint8_t NDTCS, uint16_t *ACTIVE_DTC_ARRAY, uint8_t *N_ACTIVE_DTC);
-void OBDLoad(void);
-void Call_Back_CAN1_OBDII_PID_REQUEST(uint8_t CanNum_u8, uint8_t Channel_u8, uint8_t *DataBuff_pu8, uint8_t Dlc_u8, uint8_t CanMode_u8, uint8_t Ide_u8, uint32_t CanId_u32);
-void Call_Back_CAN1_OBDII_PID_CONSECUTIVE(uint8_t CanNum_u8, uint8_t Channel_u8, uint8_t *DataBuff_pu8, uint8_t Dlc_u8, uint8_t CanMode_u8, uint8_t Ide_u8, uint32_t CanId_u32);
+ void OBDII_Task (void);
+ void GetCurrentDTCs(uint8_t NDTCS, uint16_t *ACTIVE_DTC_ARRAY, uint8_t *N_ACTIVE_DTC);
+ void OBDLoad(void);
+ void Call_Back_CAN1_OBDII_PID_REQUEST(uint8_t CanNum_u8, uint8_t Channel_u8, uint8_t *DataBuff_pu8, uint8_t Dlc_u8, uint8_t CanMode_u8, uint8_t Ide_u8, uint32_t CanId_u32);
+ void Call_Back_CAN1_OBDII_PID_CONSECUTIVE(uint8_t CanNum_u8, uint8_t Channel_u8, uint8_t *DataBuff_pu8, uint8_t Dlc_u8, uint8_t CanMode_u8, uint8_t Ide_u8, uint32_t CanId_u32);
+ void OBD2Check(void);
 #endif /* VCU_OBDII_H_ */

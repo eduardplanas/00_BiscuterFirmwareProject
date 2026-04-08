@@ -32,8 +32,8 @@
 Note:
     Maximum number of message filter per channel is 128 
 */
-#define TOTAL_RX_FILTER_CAN_0       8
-#define TOTAL_RX_FILTER_CAN_1       17
+#define TOTAL_RX_FILTER_CAN_0       10//8
+#define TOTAL_RX_FILTER_CAN_1       15//18
 #define TOTAL_RX_FILTER_CAN_2       8
 
 #define CAN_0                       0

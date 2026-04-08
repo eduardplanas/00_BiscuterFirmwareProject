@@ -26,6 +26,7 @@
 // #include "app_typedef.h"
 #include "AppTest.h"
 #include "BSC_Code.h"
+#include "OBDII.h"
 // #include"vcu.h"
 // #include"uic_scheduler.h"
 /*******************************************************************************
@@ -57,7 +58,9 @@
 //    {ParkingBrakeControlTaskMomentary, TS_PERIODICTY(100),0},
     {ParkingBrakeControlTaskLatched, TS_PERIODICTY(100),0},
     {CAN_Test0, TS_PERIODICTY(100),0},
-    {CAN_Test1, TS_PERIODICTY(100),0}
+    {CAN_Test1, TS_PERIODICTY(100),0},
+    {CAN_Frames_Timeout_Check, TS_PERIODICTY(100),0},
+    {OBD2Check,TS_PERIODICTY(100),0}
 };
 /*******************************************************************************
  *  STATIC FUNCTION PROTOTYPES

@@ -52,7 +52,7 @@ typedef enum
     Task3_E,
     Task4_E,
     Task5_E,
-    // Task6_E,
+    Task6_E,
     // Task7_E,
     // Task8_E,
     // Task9_E,

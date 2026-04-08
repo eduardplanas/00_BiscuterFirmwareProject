@@ -61,7 +61,7 @@ typedef enum
     DO_5_E,
     DO_6_E,
     DO_7_E,
-    // DO_8_E,
+    DO_8_E,
     DO_END_E,
     TOTAL_DO_E = DO_END_E,
 }DigitalOut_En_t;

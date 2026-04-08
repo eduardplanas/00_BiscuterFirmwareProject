@@ -1,10 +1,10 @@
 /*
  * VCU_OBDII.c
  *
- *  Created on: 17 sept. 2023
- *      Author: Portatil
+ *  Created on: 17 sept. 2025
+ *  Author: BSC
  */
-
+// HANDMADE OBDII.C PROGRAM:
 #include "OBDII.h"
 #include "BSC_Code.h"
 
@@ -31,6 +31,7 @@ extern st_mcu_info MCU_Right;
 extern st_hmi_info HMI;
 extern st_bms BMS;
 extern st_vcu_info VCU;
+bool OBD_Initialized=FALSE;
 
 #define MSG_BUF_SIZE  4
 
@@ -54,7 +55,7 @@ void OBDII_Task (void){
 						rx_buffer[5] = 0x80;
 						rx_buffer[6] = 0x00;
 						rx_buffer[7] = 0x51;
-                        CanMsgTransmit(CAN_1, rx_buffer, 8, 0, 0, CAN_MSG_ID_OBDII_PID_REPLY);
+                        CanMsgTransmit(CAN_0, rx_buffer, 8, 0, 0, CAN_MSG_ID_OBDII_PID_REPLY);
 						break;
 					case 0x20:			//Supported PID_20 (fixed value)
 						rx_buffer[0] = 0x06;
@@ -65,7 +66,7 @@ void OBDII_Task (void){
 						rx_buffer[5] = 0x00;
 						rx_buffer[6] = 0x01;
 						rx_buffer[7] = 0x55;
-                        CanMsgTransmit(CAN_1, rx_buffer, 8, 0, 0, CAN_MSG_ID_OBDII_PID_REPLY);
+                        CanMsgTransmit(CAN_0, rx_buffer, 8, 0, 0, CAN_MSG_ID_OBDII_PID_REPLY);
 						break;
 					case 0x40:			//Supported PID_40 (fixed value)
 						rx_buffer[0] = 0x06;
@@ -76,7 +77,7 @@ void OBDII_Task (void){
 						rx_buffer[5] = 0x80;
 						rx_buffer[6] = 0x01;
 						rx_buffer[7] = 0x55;
-                        CanMsgTransmit(CAN_1, rx_buffer, 8, 0, 0, CAN_MSG_ID_OBDII_PID_REPLY);
+                        CanMsgTransmit(CAN_0, rx_buffer, 8, 0, 0, CAN_MSG_ID_OBDII_PID_REPLY);
 						break;
 					case 0x60:			//supported PID_60 (valor fijo)
 						rx_buffer[0] = 0x06;
@@ -87,7 +88,7 @@ void OBDII_Task (void){
 						rx_buffer[5] = 0x00;
 						rx_buffer[6] = 0x00;
 						rx_buffer[7] = 0x55;
-                        CanMsgTransmit(CAN_1, rx_buffer, 8, 0, 0, CAN_MSG_ID_OBDII_PID_REPLY);
+                        CanMsgTransmit(CAN_0, rx_buffer, 8, 0, 0, CAN_MSG_ID_OBDII_PID_REPLY);
 						break;
 					case _MIL_DTC:
 
@@ -107,7 +108,7 @@ void OBDII_Task (void){
 						rx_buffer[5] = 0x00;
 						rx_buffer[6] = 0x00;
 						rx_buffer[7] = 0x55;
-                        CanMsgTransmit(CAN_1, rx_buffer, 8, 0, 0, CAN_MSG_ID_OBDII_PID_REPLY);
+                        CanMsgTransmit(CAN_0, rx_buffer, 8, 0, 0, CAN_MSG_ID_OBDII_PID_REPLY);
 						break;
 					case _FREEZ_DTC:
 						rx_buffer[0] = 0x06;
@@ -118,7 +119,7 @@ void OBDII_Task (void){
 						rx_buffer[5] = 0x00;
 						rx_buffer[6] = 0x00;
 						rx_buffer[7] = 0x55;
-                        CanMsgTransmit(CAN_1, rx_buffer, 8, 0, 0, CAN_MSG_ID_OBDII_PID_REPLY);
+                        CanMsgTransmit(CAN_0, rx_buffer, 8, 0, 0, CAN_MSG_ID_OBDII_PID_REPLY);
 
 						break;
 					case _ENGINE_LOAD:
@@ -133,7 +134,7 @@ void OBDII_Task (void){
 						rx_buffer[5] = 0x00;
 						rx_buffer[6] = 0x00;
 						rx_buffer[7] = 0x55;
-                        CanMsgTransmit(CAN_1, rx_buffer, 8, 0, 0, CAN_MSG_ID_OBDII_PID_REPLY);
+                        CanMsgTransmit(CAN_0, rx_buffer, 8, 0, 0, CAN_MSG_ID_OBDII_PID_REPLY);
 						break;
 					case _ENGINE_RPM:
 						rx_buffer[0] = 0x06;
@@ -144,7 +145,7 @@ void OBDII_Task (void){
 						rx_buffer[5] = 0x55;
 						rx_buffer[6] = 0x55;
 						rx_buffer[7] = 0x55;
-                        CanMsgTransmit(CAN_1, rx_buffer, 8, 0, 0, CAN_MSG_ID_OBDII_PID_REPLY);
+                        CanMsgTransmit(CAN_0, rx_buffer, 8, 0, 0, CAN_MSG_ID_OBDII_PID_REPLY);
 						break;
 					case _V_SPEED:
 						rx_buffer[0] = 0x06;
@@ -155,7 +156,7 @@ void OBDII_Task (void){
 						rx_buffer[5] = 0x00;
 						rx_buffer[6] = 0x00;
 						rx_buffer[7] = 0x55;
-                        CanMsgTransmit(CAN_1, rx_buffer, 8, 0, 0, CAN_MSG_ID_OBDII_PID_REPLY);
+                        CanMsgTransmit(CAN_0, rx_buffer, 8, 0, 0, CAN_MSG_ID_OBDII_PID_REPLY);
 						break;
 					case _THROTTLE:
 						rx_buffer[0] = 0x06;
@@ -166,28 +167,28 @@ void OBDII_Task (void){
 						rx_buffer[5] = 0x00;
 						rx_buffer[6] = 0x00;
 						rx_buffer[7] = 0x55;
-                        CanMsgTransmit(CAN_1, rx_buffer, 8, 0, 0, CAN_MSG_ID_OBDII_PID_REPLY);
+                        CanMsgTransmit(CAN_0, rx_buffer, 8, 0, 0, CAN_MSG_ID_OBDII_PID_REPLY);
 						break;
 					case _MIL_TRAVELED:
-/*TODO*/
-/*						SecureFlashRead(MIL_Traveled);
-						rx_buffer[0] = 0x06;
-						rx_buffer[1] = 0x41;
-						rx_buffer[2] = 0x21;
-						if (OBD.MIL){
-							rx_buffer[3] = (*(uint32_t*)MIL_Traveled.dataFLASH & 0xFF00)>>8;
-							rx_buffer[4] = *(uint32_t*)MIL_Traveled.dataFLASH & 0x00FF;
-						}
-						else{
-							rx_buffer[3] = 0;
-							rx_buffer[4] = 0;
-
-						}
-						rx_buffer[5] = 0x00;
-						rx_buffer[6] = 0x00;
-						rx_buffer[7] = 0x55;
-                        CanMsgTransmit(CAN_1, rx_buffer, 8, 0, 0, CAN_MSG_ID_OBDII_PID_REPLY);
-*/						
+//TODO
+//						SecureFlashRead(MIL_Traveled);
+//						rx_buffer[0] = 0x06;
+//						rx_buffer[1] = 0x41;
+//						rx_buffer[2] = 0x21;
+//						if (OBD.MIL){
+//							rx_buffer[3] = (*(uint32_t*)MIL_Traveled.dataFLASH & 0xFF00)>>8;
+//							rx_buffer[4] = *(uint32_t*)MIL_Traveled.dataFLASH & 0x00FF;
+//						}
+//						else{
+//							rx_buffer[3] = 0;
+//							rx_buffer[4] = 0;
+//
+//						}
+//						rx_buffer[5] = 0x00;
+//						rx_buffer[6] = 0x00;
+//						rx_buffer[7] = 0x55;
+//                      CanMsgTransmit(CAN_0, rx_buffer, 8, 0, 0, CAN_MSG_ID_OBDII_PID_REPLY);
+						
                         rx_buffer[0] = 0x06;
 						rx_buffer[1] = 0x41;
 						rx_buffer[2] = 0x21;
@@ -203,7 +204,7 @@ void OBDII_Task (void){
 						rx_buffer[5] = 0x00;
 						rx_buffer[6] = 0x00;
 						rx_buffer[7] = 0x55;
-                        CanMsgTransmit(CAN_1, rx_buffer, 8, 0, 0, CAN_MSG_ID_OBDII_PID_REPLY);						break;
+                        CanMsgTransmit(CAN_0, rx_buffer, 8, 0, 0, CAN_MSG_ID_OBDII_PID_REPLY);						break;
 					case _MIL_TIME:
 						break;
 					case _FUEL_TYPE:
@@ -215,7 +216,7 @@ void OBDII_Task (void){
 						rx_buffer[5] = 0x00;
 						rx_buffer[6] = 0x00;
 						rx_buffer[7] = 0x55;
-                        CanMsgTransmit(CAN_1, rx_buffer, 8, 0, 0, CAN_MSG_ID_OBDII_PID_REPLY);
+                        CanMsgTransmit(CAN_0, rx_buffer, 8, 0, 0, CAN_MSG_ID_OBDII_PID_REPLY);
 						break;
 					case _ENGINE_TEMP2:
 						break;
@@ -223,8 +224,8 @@ void OBDII_Task (void){
 					break; 	//case Service_01
 
 				case Service_02: //Freeze Frame
-/*TODO*/
-/*					if (FreezeFrameCurrent.Active_FreezeFrame){
+//TODO
+					if (FreezeFrameCurrent.Active_FreezeFrame){
 						switch(OBDFrame.PIDRequest){
 							case 0x00:
 								rx_buffer[0] = 0x06;
@@ -235,7 +236,7 @@ void OBDII_Task (void){
 								rx_buffer[5] = 0x18;//00011000
 								rx_buffer[6] = 0x00;//00000000
 								rx_buffer[7] = 0x01;//00000000
-                                CanMsgTransmit(CAN_1, rx_buffer, 8, 0, 0, CAN_MSG_ID_OBDII_PID_REPLY);
+                             CanMsgTransmit(CAN_0, rx_buffer, 8, 0, 0, CAN_MSG_ID_OBDII_PID_REPLY);
 								break;
 							case 0x20:
 								rx_buffer[0] = 0x06;
@@ -246,7 +247,7 @@ void OBDII_Task (void){
 								rx_buffer[5] = 0x00;
 								rx_buffer[6] = 0x00;
 								rx_buffer[7] = 0x00;
-                                CanMsgTransmit(CAN_1, rx_buffer, 8, 0, 0, CAN_MSG_ID_OBDII_PID_REPLY);
+                             CanMsgTransmit(CAN_0, rx_buffer, 8, 0, 0, CAN_MSG_ID_OBDII_PID_REPLY);
 								break;
 							case 0x02: //DTC that caused required freeze frame data storage
 								rx_buffer[0]   = 0x05;
@@ -263,7 +264,7 @@ void OBDII_Task (void){
 								}
 								rx_buffer[6] 	= 0x00;
 								rx_buffer[7] 	= 0x00;
-								CanMsgTransmit(CAN_1, rx_buffer, 8, 0, 0, CAN_MSG_ID_OBDII_PID_REPLY);
+								CanMsgTransmit(CAN_0, rx_buffer, 8, 0, 0, CAN_MSG_ID_OBDII_PID_REPLY);
 								break;
 							case 0x05: //Engine Coolant Temperature
 								rx_buffer[0]   = 0x04;
@@ -279,7 +280,7 @@ void OBDII_Task (void){
 								rx_buffer[5] 	= 0x00;
 								rx_buffer[6] 	= 0x00;
 								rx_buffer[7] 	= 0x00;
-		                        CanMsgTransmit(CAN_1, rx_buffer, 8, 0, 0, CAN_MSG_ID_OBDII_PID_REPLY);
+		                        CanMsgTransmit(CAN_0, rx_buffer, 8, 0, 0, CAN_MSG_ID_OBDII_PID_REPLY);
 								break;
 							case 0x0C: //Engine RPM
 								rx_buffer[0]   = 0x05;
@@ -296,7 +297,7 @@ void OBDII_Task (void){
 								}
 								rx_buffer[6] 	= 0x00;
 								rx_buffer[7] 	= 0x00;
-								CanMsgTransmit(CAN_1, rx_buffer, 8, 0, 0, CAN_MSG_ID_OBDII_PID_REPLY);
+								CanMsgTransmit(CAN_0, rx_buffer, 8, 0, 0, CAN_MSG_ID_OBDII_PID_REPLY);
 								break;
 							case 0x0D: //Vehicle Speed
 								rx_buffer[0]   = 0x04;
@@ -312,7 +313,7 @@ void OBDII_Task (void){
 								rx_buffer[5] 	= 0x00;
 								rx_buffer[6] 	= 0x00;
 								rx_buffer[7] 	= 0x00;
-                                CanMsgTransmit(CAN_1, rx_buffer, 8, 0, 0, CAN_MSG_ID_OBDII_PID_REPLY);
+                              CanMsgTransmit(CAN_0, rx_buffer, 8, 0, 0, CAN_MSG_ID_OBDII_PID_REPLY);
 								break;
 							case 0x11: //Absolute Throttle Position
 								rx_buffer[0]   = 0x04;
@@ -328,36 +329,37 @@ void OBDII_Task (void){
 								rx_buffer[5] 	= 0x00;
 								rx_buffer[6] 	= 0x00;
 								rx_buffer[7] 	= 0x00;
-                                CanMsgTransmit(CAN_1, rx_buffer, 8, 0, 0, CAN_MSG_ID_OBDII_PID_REPLY);
-								break;
-							case 0x21: //MIL Traveled
-								if(VCU.INFO.Odometer > FreezeFrameCurrent.MILDistanceWError){
-									FF_MIL_Traveled = VCU.INFO.Odometer - FreezeFrameCurrent.MILDistanceWError;
-									if (FF_MIL_Traveled > 65535) FF_MIL_Traveled = 0xFFFF;
-								}
-								else FF_MIL_Traveled = 0;
+                             CanMsgTransmit(CAN_0, rx_buffer, 8, 0, 0, CAN_MSG_ID_OBDII_PID_REPLY);
+							break;
+							case 0x21: //MIL Traveled 
+							//TODO
+								// if(VCU.INFO.Odometer > FreezeFrameCurrent.MILDistanceWError){
+								// 	FF_MIL_Traveled = VCU.INFO.Odometer - FreezeFrameCurrent.MILDistanceWError;
+								// 	if (FF_MIL_Traveled > 65535) FF_MIL_Traveled = 0xFFFF;
+								// }
+								// else FF_MIL_Traveled = 0;
 
-								rx_buffer[0]   = 0x04;
-								rx_buffer[1] 	= 0x42;
-								rx_buffer[2] 	= 0x21;
-								rx_buffer[3] 	= 0x00;
-								if (FreezeFrameCurrent.Active_FreezeFrame){
-									rx_buffer[4] 	= (FF_MIL_Traveled & 0x0000FF00)>>8;
-									rx_buffer[5] 	= (FF_MIL_Traveled & 0x000000FF);
-									rx_buffer[6] 	= 00;//(FF_MIL_Traveled & 0x00FF0000)>>16;
-									rx_buffer[7] 	= 00;//(FF_MIL_Traveled & 0xFF000000)>>24;
-								}
-								else{
-									rx_buffer[4] 	= 0x00;
-									rx_buffer[5] 	= 0x00;
-									rx_buffer[6] 	= 0x00;
-									rx_buffer[7] 	= 0x00;
-								}
-								CanMsgTransmit(CAN_1, rx_buffer, 8, 0, 0, CAN_MSG_ID_OBDII_PID_REPLY);
+								// rx_buffer[0]   = 0x04;
+								// rx_buffer[1] 	= 0x42;
+								// rx_buffer[2] 	= 0x21;
+								// rx_buffer[3] 	= 0x00;
+								// if (FreezeFrameCurrent.Active_FreezeFrame){
+								// 	rx_buffer[4] 	= (FF_MIL_Traveled & 0x0000FF00)>>8;
+								// 	rx_buffer[5] 	= (FF_MIL_Traveled & 0x000000FF);
+								// 	rx_buffer[6] 	= 00;//(FF_MIL_Traveled & 0x00FF0000)>>16;
+								// 	rx_buffer[7] 	= 00;//(FF_MIL_Traveled & 0xFF000000)>>24;
+								// }
+								// else{
+								// 	rx_buffer[4] 	= 0x00;
+								// 	rx_buffer[5] 	= 0x00;
+								// 	rx_buffer[6] 	= 0x00;
+								// 	rx_buffer[7] 	= 0x00;
+								// }
+								// CanMsgTransmit(CAN_0, rx_buffer, 8, 0, 0, CAN_MSG_ID_OBDII_PID_REPLY);
 								break;
 						}
 					}
-*/				break;	//case Service_02
+				break;	//case Service_02
 
 				case Service_03:	//Request emission-related diagnostic trouble codes (DTCs)
 					if(OBD.NActiveDTC<=2){
@@ -375,7 +377,7 @@ void OBDII_Task (void){
 							rx_buffer[6] = OBD.DTCArray[1] & 0x00FF;
 						}
 						rx_buffer[7] = 0x55;
-                        CanMsgTransmit(CAN_1, rx_buffer, 8, 0, 0, CAN_MSG_ID_OBDII_PID_REPLY);
+                        CanMsgTransmit(CAN_0, rx_buffer, 8, 0, 0, CAN_MSG_ID_OBDII_PID_REPLY);
 						}
 					else{
 						if (!OBDFrame.ConsecutiveFrames){
@@ -387,7 +389,7 @@ void OBDII_Task (void){
 							rx_buffer[5] = OBD.DTCArray[0] & 0x00FF;
 							rx_buffer[6] = (OBD.DTCArray[1] & 0xFF00)>>8;
 							rx_buffer[7] = OBD.DTCArray[1] & 0x00FF;
-							CanMsgTransmit(CAN_1, rx_buffer, 8, 0, 0, CAN_MSG_ID_OBDII_PID_REPLY);
+							CanMsgTransmit(CAN_0, rx_buffer, 8, 0, 0, CAN_MSG_ID_OBDII_PID_REPLY);
 							}
 						else{
 							float bytestosend = OBD.NActiveDTC*2 - 4;
@@ -431,7 +433,7 @@ void OBDII_Task (void){
 									else{
 										rx_buffer[7] = (OBD.DTCArray[dtc] & 0xFF00)>>8;
 									}
-							        CanMsgTransmit(CAN_1, rx_buffer, 8, 0, 0, CAN_MSG_ID_OBDII_PID_REPLY);
+							        CanMsgTransmit(CAN_0, rx_buffer, 8, 0, 0, CAN_MSG_ID_OBDII_PID_REPLY);
 								}
 								else{
 									rx_buffer[0] = (0x21+i);
@@ -469,7 +471,7 @@ void OBDII_Task (void){
 										rx_buffer[7] = OBD.DTCArray[dtc] & 0x00FF;
 									}
 									dtc++;
-									CanMsgTransmit(CAN_1, rx_buffer, 8, 0, 0, CAN_MSG_ID_OBDII_PID_REPLY);
+									CanMsgTransmit(CAN_0, rx_buffer, 8, 0, 0, CAN_MSG_ID_OBDII_PID_REPLY);
 									}
 							}
 						}//switch(OBD.Service3Case)
@@ -485,7 +487,7 @@ void OBDII_Task (void){
 					rx_buffer[5] = 0x00;
 					rx_buffer[6] = 0x00;
 					rx_buffer[7] = 0x00;
-					CanMsgTransmit(CAN_1, rx_buffer, 8, 0, 0, CAN_MSG_ID_OBDII_PID_REPLY);
+					CanMsgTransmit(CAN_0, rx_buffer, 8, 0, 0, CAN_MSG_ID_OBDII_PID_REPLY);
 
 					//Erase DTCs
 					for(i=0;i<MP_OBDDefinedErrorCount;i++){
@@ -515,7 +517,7 @@ void OBDII_Task (void){
 						rx_buffer[5] = 0x00;
 						rx_buffer[6] = 0x00;
 						rx_buffer[7] = 0x00;//0x55;
-						CanMsgTransmit(CAN_1, rx_buffer, 8, 0, 0, CAN_MSG_ID_OBDII_PID_REPLY);
+						CanMsgTransmit(CAN_0, rx_buffer, 8, 0, 0, CAN_MSG_ID_OBDII_PID_REPLY);
 					}
 					else if(OBDFrame.InfoType==1){
 						rx_buffer[0] = 0x06;
@@ -526,7 +528,7 @@ void OBDII_Task (void){
 						rx_buffer[5] = 0x00;
 						rx_buffer[6] = 0x00;
 						rx_buffer[7] = 0x55;
-						CanMsgTransmit(CAN_1, rx_buffer, 8, 0, 0, CAN_MSG_ID_OBDII_PID_REPLY);
+						CanMsgTransmit(CAN_0, rx_buffer, 8, 0, 0, CAN_MSG_ID_OBDII_PID_REPLY);
 					}
 					else if(OBDFrame.InfoType==_VIN){
 						if (!OBDFrame.ConsecutiveFrames){
@@ -538,7 +540,7 @@ void OBDII_Task (void){
 							rx_buffer[5] = VCU.vin[0];
 							rx_buffer[6] = VCU.vin[1];
 							rx_buffer[7] = VCU.vin[2];
-							CanMsgTransmit(CAN_1, rx_buffer, 8, 0, 0, CAN_MSG_ID_OBDII_PID_REPLY);
+							CanMsgTransmit(CAN_0, rx_buffer, 8, 0, 0, CAN_MSG_ID_OBDII_PID_REPLY);
 						}
 						else{
 							uint8_t dts=3;
@@ -559,7 +561,7 @@ void OBDII_Task (void){
 								dts++;
 								rx_buffer[7] = VCU.vin[dts];
 								dts++;
-								CanMsgTransmit(CAN_1, rx_buffer, 8, 0, 0, CAN_MSG_ID_OBDII_PID_REPLY);
+								CanMsgTransmit(CAN_0, rx_buffer, 8, 0, 0, CAN_MSG_ID_OBDII_PID_REPLY);
 							}
 						}
 					}
@@ -573,7 +575,7 @@ void OBDII_Task (void){
 							rx_buffer[5] = VCU.calid[0];
 							rx_buffer[6] = VCU.calid[1];
 							rx_buffer[7] = VCU.calid[2];
-							CanMsgTransmit(CAN_1, rx_buffer, 8, 0, 0, CAN_MSG_ID_OBDII_PID_REPLY);
+							CanMsgTransmit(CAN_0, rx_buffer, 8, 0, 0, CAN_MSG_ID_OBDII_PID_REPLY);
 						}
 						else{
 							uint8_t dts=3;
@@ -594,7 +596,7 @@ void OBDII_Task (void){
 								dts++;
 								rx_buffer[7] = VCU.calid[dts];
 								dts++;
-								CanMsgTransmit(CAN_1, rx_buffer, 8, 0, 0, CAN_MSG_ID_OBDII_PID_REPLY);
+								CanMsgTransmit(CAN_0, rx_buffer, 8, 0, 0, CAN_MSG_ID_OBDII_PID_REPLY);
 							}
 						}
 					}
@@ -608,7 +610,7 @@ void OBDII_Task (void){
 							rx_buffer[5] = VCU.cvn[0];
 							rx_buffer[6] = VCU.cvn[1];
 							rx_buffer[7] = VCU.cvn[2];
-							CanMsgTransmit(CAN_1, rx_buffer, 8, 0, 0, CAN_MSG_ID_OBDII_PID_REPLY);
+							CanMsgTransmit(CAN_0, rx_buffer, 8, 0, 0, CAN_MSG_ID_OBDII_PID_REPLY);
 						}
 						else{
 							rx_buffer[0] = 0x21;
@@ -619,7 +621,7 @@ void OBDII_Task (void){
 							rx_buffer[5] = 0x55;
 							rx_buffer[6] = 0x55;
 							rx_buffer[7] = 0x55;
-							CanMsgTransmit(CAN_1, rx_buffer, 8, 0, 0, CAN_MSG_ID_OBDII_PID_REPLY);
+							CanMsgTransmit(CAN_0, rx_buffer, 8, 0, 0, CAN_MSG_ID_OBDII_PID_REPLY);
 						}
 					}
 					break;//case Service_09
@@ -657,8 +659,6 @@ void GetCurrentDTCs(uint8_t NDTCS, uint16_t *ACTIVE_DTC_ARRAY, uint8_t *N_ACTIVE
 
 }//GetCurrentDTCs
 
-/****************************************************************************************/
-/****************************************************************************************/
 
 void OBDLoad(void){
 
@@ -672,7 +672,7 @@ void OBDLoad(void){
 	}
 
 	//https://piembsystech.com/diagnostic-trouble-codes-dtc-a-guide-for-automotive-professionals/?utm_content=cmp-true
-	/****************************************OBD DTC CODE***********************************/
+	//****************************************OBD DTC CODE***********************************
 	//	DTC BYTE HIGH:
 	//		Bits 0..3:
 	//				1   - Fuel and Air Metering
@@ -697,160 +697,144 @@ void OBDLoad(void){
 	//		Bits 0..7: Specific Fault Index (0x00 - 0x99)
 	//
 	//
-	/**********************************************************************************/
+	//**********************************************************************************
+// Tracció / inversor / motor elèctric
+// P0AEE — Inverter/Converter Fault (inverter overtemperature) — Alarma
+// P0AEF — Motor Overtemperature — Alarma
+// P1A01 — Inverter Overcurrent Protection Tripped — Alarma
+// U0100 — Lost Communication with Motor/Powertrain Control Module — Alarma
 
-	OBD.OBDVector[0].DTC_Code=0xC029; //U0029 11 00 0000 0010 1001 -> hex C029 Vehicle Communication A Bus Performance
-	OBD.OBDVector[1].DTC_Code=0xC110; //U0110 11 00 0001 0001 0000 -> hex C110 Lost Communication With Drive Motor Control Module
-	OBD.OBDVector[2].DTC_Code=0xC111; //U0111 11 00 0001 0001 0001 -> hex C111 Lost Communication With Battery Energy Control Module "A"
-	OBD.OBDVector[3].DTC_Code=0xC112; //U0112 11 00 0001 0001 0020 -> hex C112 Lost Communication With Battery Energy Control Module "B"
-	OBD.OBDVector[4].DTC_Code=0x0120; //P0120 00 00 0001 0010 0000 -> hex 0120 Throttle Position (TP) System Performance
-	OBD.OBDVector[5].DTC_Code=0x1258; //P1258 00 01 0010 0101 1000 -> hex 1258 Engine Coolant Overtemperature - above 268°F - Protection Mode Active
-	OBD.OBDVector[6].DTC_Code=0x0606; //P0606 00 00 0110 0000 0110 -> hex 0606 Control Module Internal Performance
-	OBD.OBDVector[7].DTC_Code=0x1122; //P1122 00 01 0001 0010 0010 -> hex 1122 Battery Energy Control Module "A" Mosfets
-	OBD.OBDVector[8].DTC_Code=0x1123; //P1123 00 01 0001 0010 0011 -> hex 1123 Battery Energy Control Module "B" Mosfets
+// Bateria HV / BMS
+// U2100 — Battery Management System Fault — Alarma
+// P1C00 — High Voltage Battery Overtemperature — Alarma
+// P1C01 — High Voltage Battery Undertemperature — Avis
+// P1C02 — High Voltage Battery Overvoltage — Alarma
+// P1C03 — High Voltage Battery Undervoltage — Alarma
+
+// Gestió tèrmica / refrigeració
+// P0B01 — Coolant Overtemperature — Alarma
+
+// Comunicacions i controls
+// U0101 — Lost Communication with BMS — Alarma
+
+	OBD.OBDVector[0].DTC_Code=0xC110; //U0110 11 00 0001 0001 0000 -> hex C110 Lost Communication With Drive Motor Control Module
+	OBD.OBDVector[1].DTC_Code=0xC111; //U0111 11 00 0001 0001 0001 -> hex C111 Lost Communication With Battery Energy Control Module "A"
+	OBD.OBDVector[2].DTC_Code=0x0120; //P0120 00 00 0001 0010 0000 -> hex 0120 Throttle Position (TP) System Performance
+	OBD.OBDVector[3].DTC_Code=0x0217; //P0217 00 00 0010 0001 0111 -> hex 0217 Motor Coolant Overtemperature
+	OBD.OBDVector[4].DTC_Code=0x0606; //P0606 00 00 0110 0000 0110 -> hex 0606 Control Module Internal Performance
+	OBD.OBDVector[5].DTC_Code=0x1122; //P1122 00 01 0001 0010 0010 -> hex 1122 Battery Energy Control Module "A" Mosfets
 
 
 //	FLASH_ReadnBytes(FLASH_ADDRESS_ODB_FAULTS, 81, &OBD_FlashedFaults);
-	OBD.NActiveDTC = OBD_FlashedFaults[0];
-	if (OBD.NActiveDTC > 0) OBD.MIL = TRUE;
-	else					OBD.MIL = FALSE;
+	// OBD.NActiveDTC = OBD_FlashedFaults[0];
+	// if (OBD.NActiveDTC > 0) OBD.MIL = TRUE;
+	// else					OBD.MIL = FALSE;
 
-	for (i=0; i<OBD.NActiveDTC ; i++){
-		OBD.DTCArray[i] = (OBD_FlashedFaults[4+20*i]<<8) | OBD_FlashedFaults[5+20*i];
-		for (j=0; j<9 ; j++){
-			if (OBD.DTCArray[i]==OBD.OBDVector[j].DTC_Code){
-				OBD.OBDVector[j].ActiveDTC = TRUE;
-				OBD.OBDVector[j].Freeze.EngineTemperature = OBD_FlashedFaults[6+20*i];
-				OBD.OBDVector[i].Freeze.VehicleSpeed = OBD_FlashedFaults[7+20*i];
-				OBD.OBDVector[j].Freeze.MILDistanceWError = (OBD_FlashedFaults[11+20*i]<<24) | (OBD_FlashedFaults[10+20*i]<<16) | (OBD_FlashedFaults[9+20*i]<<8) | OBD_FlashedFaults[8+20*i];
-				OBD.OBDVector[j].Freeze.PowerONCyclesWError = OBD_FlashedFaults[12+20*i];
-				OBD.OBDVector[j].Freeze.PowerONCyclesWOError = OBD_FlashedFaults[13+20*i]+1;//Increase the number of power on cycles with error.
-				OBD.OBDVector[i].Freeze.EngineRPM =(OBD_FlashedFaults[14+20*i]<<8) | OBD_FlashedFaults[15+20*i];
-				OBD.OBDVector[i].Freeze.ThrottlePosition =  OBD_FlashedFaults[16+20*i];;
-			}
-		}
-	}
+	// for (i=0; i<OBD.NActiveDTC ; i++){
+	// 	OBD.DTCArray[i] = (OBD_FlashedFaults[4+20*i]<<8) | OBD_FlashedFaults[5+20*i];
+	// 	for (j=0; j<9 ; j++){
+	// 		if (OBD.DTCArray[i]==OBD.OBDVector[j].DTC_Code){
+	// 			OBD.OBDVector[j].ActiveDTC = TRUE;
+	// 			OBD.OBDVector[j].Freeze.EngineTemperature = OBD_FlashedFaults[6+20*i];
+	// 			OBD.OBDVector[i].Freeze.VehicleSpeed = OBD_FlashedFaults[7+20*i];
+	// 			OBD.OBDVector[j].Freeze.MILDistanceWError = (OBD_FlashedFaults[11+20*i]<<24) | (OBD_FlashedFaults[10+20*i]<<16) | (OBD_FlashedFaults[9+20*i]<<8) | OBD_FlashedFaults[8+20*i];
+	// 			OBD.OBDVector[j].Freeze.PowerONCyclesWError = OBD_FlashedFaults[12+20*i];
+	// 			OBD.OBDVector[j].Freeze.PowerONCyclesWOError = OBD_FlashedFaults[13+20*i]+1;//Increase the number of power on cycles with error.
+	// 			OBD.OBDVector[i].Freeze.EngineRPM =(OBD_FlashedFaults[14+20*i]<<8) | OBD_FlashedFaults[15+20*i];
+	// 			OBD.OBDVector[i].Freeze.ThrottlePosition =  OBD_FlashedFaults[16+20*i];;
+	// 		}
+	// 	}
+	// }
 
 
 	//Check Freeze Frame.
 
-/*	FLASH_ReadnBytes(FLASH_ADDRESS_ODB_FREEZE_FRAME, 20, &OBD_FreezeFrame);
+//	FLASH_ReadnBytes(FLASH_ADDRESS_ODB_FREEZE_FRAME, 20, &OBD_FreezeFrame);
 
-	//Guardem en flash les darreres dades de freeze frame
-	FreezeFrameCurrent.DTC_Code = (OBD_FreezeFrame[0]<<8) | OBD_FreezeFrame[1];
-	FreezeFrameCurrent.EngineRPM = 	(OBD_FreezeFrame[2]<<8) | OBD_FreezeFrame[3];
-	FreezeFrameCurrent.MILDistanceWError = OBD_FreezeFrame[4] | (OBD_FreezeFrame[5]<<8) | (OBD_FreezeFrame[6]<<16) | (OBD_FreezeFrame[7]<<24);
-	FreezeFrameCurrent.EngineTemperature = OBD_FreezeFrame[8];
-	FreezeFrameCurrent.ThrottlePosition =  OBD_FreezeFrame[9];
-	FreezeFrameCurrent.VehicleSpeed = OBD_FreezeFrame[10];
-	FreezeFrameCurrent.PowerONCyclesWOError = OBD_FreezeFrame[11];
-	FreezeFrameCurrent.Active_DTC = OBD_FreezeFrame[12];
-	FreezeFrameCurrent.Active_FreezeFrame = OBD_FreezeFrame[13];
+	// //Guardem en flash les darreres dades de freeze frame
+	// FreezeFrameCurrent.DTC_Code = (OBD_FreezeFrame[0]<<8) | OBD_FreezeFrame[1];
+	// FreezeFrameCurrent.EngineRPM = 	(OBD_FreezeFrame[2]<<8) | OBD_FreezeFrame[3];
+	// FreezeFrameCurrent.MILDistanceWError = OBD_FreezeFrame[4] | (OBD_FreezeFrame[5]<<8) | (OBD_FreezeFrame[6]<<16) | (OBD_FreezeFrame[7]<<24);
+	// FreezeFrameCurrent.EngineTemperature = OBD_FreezeFrame[8];
+	// FreezeFrameCurrent.ThrottlePosition =  OBD_FreezeFrame[9];
+	// FreezeFrameCurrent.VehicleSpeed = OBD_FreezeFrame[10];
+	// FreezeFrameCurrent.PowerONCyclesWOError = OBD_FreezeFrame[11];
+	// FreezeFrameCurrent.Active_DTC = OBD_FreezeFrame[12];
+	// FreezeFrameCurrent.Active_FreezeFrame = OBD_FreezeFrame[13];
 
-	//COMPROVAR SI L'ERROR QUE ES MOSTRA SEGUEIX ACTIU
-	for (j=0; j<MP_OBDDefinedErrorCount ; j++){
-		if (OBD.OBDVector[j].DTC_Code==FreezeFrameCurrent.DTC_Code){
-			if (OBD.OBDVector[j].ActiveDTC == TRUE){
-				FreezeFrameCurrent.Active_DTC = TRUE;
-				//FreezeFrameCurrent.PowerONCyclesWError++;
-				FreezeFrameCurrent.PowerONCyclesWOError=0;
-			}
-			else{
-				FreezeFrameCurrent.Active_DTC = FALSE;
-				//FreezeFrameCurrent.PowerONCyclesWError=0;
-				FreezeFrameCurrent.PowerONCyclesWOError++;
-			}
-		}
-	}
+	// //COMPROVAR SI L'ERROR QUE ES MOSTRA SEGUEIX ACTIU
+	// for (j=0; j<MP_OBDDefinedErrorCount ; j++){
+	// 	if (OBD.OBDVector[j].DTC_Code==FreezeFrameCurrent.DTC_Code){
+	// 		if (OBD.OBDVector[j].ActiveDTC == TRUE){
+	// 			FreezeFrameCurrent.Active_DTC = TRUE;
+	// 			//FreezeFrameCurrent.PowerONCyclesWError++;
+	// 			FreezeFrameCurrent.PowerONCyclesWOError=0;
+	// 		}
+	// 		else{
+	// 			FreezeFrameCurrent.Active_DTC = FALSE;
+	// 			//FreezeFrameCurrent.PowerONCyclesWError=0;
+	// 			FreezeFrameCurrent.PowerONCyclesWOError++;
+	// 		}
+	// 	}
+	// }
 
-	if (FreezeFrameCurrent.PowerONCyclesWOError > 40) FreezeFrameCurrent.Active_FreezeFrame = FALSE;
-	//Guardem en flash les darreres dades de freeze frame
-	*(uint32_t*)OBDFreeze.dataFLASH 	= 	((FreezeFrameCurrent.DTC_Code & 0xFF00)>>8) | ((FreezeFrameCurrent.DTC_Code & 0x00FF)<<8) |
-											(((FreezeFrameCurrent.EngineRPM & 0xFF00)>>8)<<16) | ((FreezeFrameCurrent.EngineRPM & 0x00FF)<<24);
-	*((uint32_t*)OBDFreeze.dataFLASH+1) = 	FreezeFrameCurrent.MILDistanceWError;
-	*((uint32_t*)OBDFreeze.dataFLASH+2) = 	FreezeFrameCurrent.EngineTemperature | (FreezeFrameCurrent.ThrottlePosition<<8) |
-											(FreezeFrameCurrent.VehicleSpeed<<16) | (FreezeFrameCurrent.PowerONCyclesWOError<<24);
-	*((uint32_t*)OBDFreeze.dataFLASH+3) =   FreezeFrameCurrent.Active_DTC | (FreezeFrameCurrent.Active_FreezeFrame<<8) | 0x55550000;
-	*((uint32_t*)OBDFreeze.dataFLASH+4) = 	0x55555555;
-	SecureFlashWrite(OBDFreeze);
-    */
+	// if (FreezeFrameCurrent.PowerONCyclesWOError > 40) FreezeFrameCurrent.Active_FreezeFrame = FALSE;
+	// //Guardem en flash les darreres dades de freeze frame
+	// *(uint32_t*)OBDFreeze.dataFLASH 	= 	((FreezeFrameCurrent.DTC_Code & 0xFF00)>>8) | ((FreezeFrameCurrent.DTC_Code & 0x00FF)<<8) |
+	// 										(((FreezeFrameCurrent.EngineRPM & 0xFF00)>>8)<<16) | ((FreezeFrameCurrent.EngineRPM & 0x00FF)<<24);
+	// *((uint32_t*)OBDFreeze.dataFLASH+1) = 	FreezeFrameCurrent.MILDistanceWError;
+	// *((uint32_t*)OBDFreeze.dataFLASH+2) = 	FreezeFrameCurrent.EngineTemperature | (FreezeFrameCurrent.ThrottlePosition<<8) |
+	// 										(FreezeFrameCurrent.VehicleSpeed<<16) | (FreezeFrameCurrent.PowerONCyclesWOError<<24);
+	// *((uint32_t*)OBDFreeze.dataFLASH+3) =   FreezeFrameCurrent.Active_DTC | (FreezeFrameCurrent.Active_FreezeFrame<<8) | 0x55550000;
+	// *((uint32_t*)OBDFreeze.dataFLASH+4) = 	0x55555555;
+	// SecureFlashWrite(OBDFreeze);
+    
 }//OBDLoad();
 
 void OBD2Check(void){
 	uint8_t	Index=0;
 	uint8_t i;
-/*
-//	OBD.OBDVector[Index].ErrorFlag=FALSE;				//U0029 - Generic - Vehicle Communication Bus A Performance
-#ifdef OBD_ERR_0_ENABLE										//ECU CAN communication failure
-	OBD.OBDVector[Index].ErrorFlag=TRUE;
-#endif
 
-	//01:
-	Index++;
-//	OBD.OBDVector[Index].ErrorFlag=FALSE;				//U0110 - Generic - Lost communication with Drive Motor Control Module A
-#ifdef OBD_ERR_1_ENABLE										//MCU CAN communication failure
-	if (Get_MCU_CAN_Status()!=CAN_OK)	OBD.OBDVector[Index].ErrorFlag=TRUE;
+	if(OBD_Initialized==FALSE){
+		OBDLoad();
+		OBD_Initialized=TRUE;
+	}
+//00:
+//	U0110 - Generic - Lost communication with Drive Motor Control Module A
+ 	if (Get_MCU_CAN_Status()!=CAN_OK)	OBD.OBDVector[Index].ErrorFlag=TRUE;
 //	else								OBD.OBDVector[Index].ErrorFlag=FALSE;
-#endif
 
-	//02:
-	Index++;
-//	OBD.OBDVector[Index].ErrorFlag=FALSE;				//U0111
-#ifdef OBD_ERR_2_ENABLE												//Battery 1 communication failure
-	if (Get_BMS_Global_CAN_Status()!=CAN_OK)	OBD.OBDVector[Index].ErrorFlag=TRUE;
-//	if (Get_BMS1_CAN_Status()!=CAN_OK)	OBD.OBDVector[Index].ErrorFlag=TRUE;
-//	else								OBD.OBDVector[Index].ErrorFlag=FALSE;
-#endif
+//01:
+ 	Index++;
+//	U0111 - Battery 1 communication failure
+ 	if (Get_BMS_Global_CAN_Status()!=CAN_OK)	OBD.OBDVector[Index].ErrorFlag=TRUE;
+// 	else								OBD.OBDVector[Index].ErrorFlag=FALSE;
 
-	//03:
-	Index++;
-//	OBD.OBDVector[Index].ErrorFlag=FALSE;				//U0112
-#ifdef OBD_ERR_3_ENABLE										//Battery 2 communication failure
-	if (Get_BMS_Global_CAN_Status()!=CAN_OK)	OBD.OBDVector[Index].ErrorFlag=TRUE;
-	//	if (Get_BMS2_CAN_Status()!=CAN_OK)	OBD.OBDVector[Index].ErrorFlag=TRUE;
-//	else								OBD.OBDVector[Index].ErrorFlag=FALSE;
-#endif
+// 	03:
+ 	Index++;
+// P0120 - Throttle failure
+ 	if(Get_Throttle_Status()!=CAN_OK)	OBD.OBDVector[Index].ErrorFlag=TRUE;
+// //	else								OBD.OBDVector[Index].ErrorFlag=FALSE;
 
-	//04:
-	Index++;
-//	OBD.OBDVector[Index].ErrorFlag=FALSE; //P1515
-#ifdef OBD_ERR_4_ENABLE						   //Throttle failure
-	if(Get_Throttle_Status()!=CAN_OK)	OBD.OBDVector[Index].ErrorFlag=TRUE;
-//	else								OBD.OBDVector[Index].ErrorFlag=FALSE;
-#endif
+// 	04:
+ 	Index++;
+// P0217 - Motor coolant temperature
+ 	if(Get_MCU_CoolantTempSensor()!=CAN_OK)	OBD.OBDVector[Index].ErrorFlag=TRUE;
+// //	else									OBD.OBDVector[Index].ErrorFlag=FALSE;
 
-	//05:
-	Index++;
-//	OBD.OBDVector[Index].ErrorFlag=FALSE; //P1258
-#ifdef OBD_ERR_5_ENABLE							//Motor coolant temperature
-	if(Get_MCU_CoolantTempSensor()!=CAN_OK)	OBD.OBDVector[Index].ErrorFlag=TRUE;
-//	else									OBD.OBDVector[Index].ErrorFlag=FALSE;
-#endif
+// 	05:
+ 	Index++;
+// P0606 - Control Module Internal Performance
+// 	if(Get_MCU_Error_Status()!=CAN_OK)  OBD.OBDVector[Index].ErrorFlag=TRUE;
+// //	else								OBD.OBDVector[Index].ErrorFlag=FALSE;
 
-	//06:
-	Index++;
-//	OBD.OBDVector[Index].ErrorFlag=FALSE;	//Clean error
-#ifdef OBD_ERR_6_ENABLE							//MCU Error
-	if(Get_MCU_Error_Status()!=CAN_OK)  OBD.OBDVector[Index].ErrorFlag=TRUE;
-//	else								OBD.OBDVector[Index].ErrorFlag=FALSE;
-#endif
-		//07: P1122 Manufacturer specific
-		Index++;													//Battery 1 MOSFETS Failure
-//		OBD.OBDVector[Index].ErrorFlag=FALSE;
-#ifdef OBD_ERR_7_ENABLE
-		if (Get_BMS1_Mosfet_Status()!=OBD_OK)	OBD.OBDVector[Index].ErrorFlag=TRUE;
-//		else									OBD.OBDVector[Index].ErrorFlag=FALSE;
-#endif
+// 06
+ 	Index++;
+// P1122  - Battery 1 MOSFETS Failure
+// 		if (Get_BMS1_Mosfet_Status()!=OBD_OK)	OBD.OBDVector[Index].ErrorFlag=TRUE;
+// //		else									OBD.OBDVector[Index].ErrorFlag=FALSE;
 
-		//08: P1123 Manufacturer specific
-		Index++;
-//		OBD.OBDVector[Index].ErrorFlag=FALSE;                 //Battery 2 MOSFETS Failure
-#ifdef OBD_ERR_8_ENABLE
-		if (Get_BMS2_Mosfet_Status()!=OBD_OK)	OBD.OBDVector[Index].ErrorFlag=TRUE;
-//		else									OBD.OBDVector[Index].ErrorFlag=FALSE;
-#endif
 
-*/
 	//////////////////////////////////////////////////  Info OBD ///////////////////////////////////////////////
 
 	for(i=0;i<MP_OBDDefinedErrorCount;i++){
@@ -912,42 +896,42 @@ void OBD2Check(void){
 
 	GetCurrentDTCs(MP_OBDDefinedErrorCount,&OBD.DTCArray[0], &OBD.NActiveDTC);
 
-/*	if (OBDFlashStore){
-		if (OBD.NActiveDTC>0){
-			*(uint32_t*)OBDFlash.dataFLASH = OBD.NActiveDTC;
-			uint8_t a=1;
-			uint8_t j=0;
-			for(i=0;i<MP_OBDDefinedErrorCount;i++){
-				if (OBD.OBDVector[i].ActiveDTC){
-					*((uint32_t*)OBDFlash.dataFLASH+1+3*j) = 	((OBD.OBDVector[i].DTC_Code & 0xFF00)>>8) | ((OBD.OBDVector[i].DTC_Code & 0x00FF)<<8) |
-																(OBD.OBDVector[i].Freeze.EngineTemperature<<16) | (OBD.OBDVector[i].Freeze.VehicleSpeed<<24);
-					*((uint32_t*)OBDFlash.dataFLASH+2+3*j) = 	OBD.OBDVector[i].Freeze.MILDistanceWError;
-					*((uint32_t*)OBDFlash.dataFLASH+3+3*j) = 	OBD.OBDVector[i].Freeze.PowerONCyclesWError | (OBD.OBDVector[i].Freeze.PowerONCyclesWOError<<8) |
-																(((OBD.OBDVector[i].Freeze.EngineRPM & 0xFF00)>>8)<<16) | ((OBD.OBDVector[i].Freeze.EngineRPM & 0x00FF)<<24);
-					*((uint32_t*)OBDFlash.dataFLASH+4+3*j) = 	OBD.OBDVector[i].Freeze.ThrottlePosition | 0x55555500;
-					j++;
-				}
-			}
-		}
-		else{
-			for(i=0;i<91;i++){
-					*((uint32_t*)OBDFlash.dataFLASH+i) = 0x00;
-			}
-		}
-		SecureFlashWrite(OBDFlash);
+// 	if (OBDFlashStore){
+// 		if (OBD.NActiveDTC>0){
+// 			*(uint32_t*)OBDFlash.dataFLASH = OBD.NActiveDTC;
+// 			uint8_t a=1;
+// 			uint8_t j=0;
+// 			for(i=0;i<MP_OBDDefinedErrorCount;i++){
+// 				if (OBD.OBDVector[i].ActiveDTC){
+// 					*((uint32_t*)OBDFlash.dataFLASH+1+3*j) = 	((OBD.OBDVector[i].DTC_Code & 0xFF00)>>8) | ((OBD.OBDVector[i].DTC_Code & 0x00FF)<<8) |
+// 																(OBD.OBDVector[i].Freeze.EngineTemperature<<16) | (OBD.OBDVector[i].Freeze.VehicleSpeed<<24);
+// 					*((uint32_t*)OBDFlash.dataFLASH+2+3*j) = 	OBD.OBDVector[i].Freeze.MILDistanceWError;
+// 					*((uint32_t*)OBDFlash.dataFLASH+3+3*j) = 	OBD.OBDVector[i].Freeze.PowerONCyclesWError | (OBD.OBDVector[i].Freeze.PowerONCyclesWOError<<8) |
+// 																(((OBD.OBDVector[i].Freeze.EngineRPM & 0xFF00)>>8)<<16) | ((OBD.OBDVector[i].Freeze.EngineRPM & 0x00FF)<<24);
+// 					*((uint32_t*)OBDFlash.dataFLASH+4+3*j) = 	OBD.OBDVector[i].Freeze.ThrottlePosition | 0x55555500;
+// 					j++;
+// 				}
+// 			}
+// 		}
+// 		else{
+// 			for(i=0;i<91;i++){
+// 					*((uint32_t*)OBDFlash.dataFLASH+i) = 0x00;
+// 			}
+// 		}
+// 		SecureFlashWrite(OBDFlash);
 
-		//Guardem en flash les darreres dades de freeze frame
-		*(uint32_t*)OBDFreeze.dataFLASH 	= 	((FreezeFrameCurrent.DTC_Code & 0xFF00)>>8) | ((FreezeFrameCurrent.DTC_Code & 0x00FF)<<8) |
-												(((FreezeFrameCurrent.EngineRPM & 0xFF00)>>8)<<16) | ((FreezeFrameCurrent.EngineRPM & 0x00FF)<<24);
-		*((uint32_t*)OBDFreeze.dataFLASH+1) = 	FreezeFrameCurrent.MILDistanceWError;
-		*((uint32_t*)OBDFreeze.dataFLASH+2) = 	FreezeFrameCurrent.EngineTemperature | (FreezeFrameCurrent.ThrottlePosition<<8) |
-												(FreezeFrameCurrent.VehicleSpeed<<16) | (FreezeFrameCurrent.PowerONCyclesWOError<<24);
-		*((uint32_t*)OBDFreeze.dataFLASH+3) =   FreezeFrameCurrent.Active_DTC | (FreezeFrameCurrent.Active_FreezeFrame<<8) | 0x55550000;
-		*((uint32_t*)OBDFreeze.dataFLASH+4) = 	0x55555555;
-		SecureFlashWrite(OBDFreeze);
-		OBDFlashStore=0;
-	}
-*/
+// 		//Guardem en flash les darreres dades de freeze frame
+// 		*(uint32_t*)OBDFreeze.dataFLASH 	= 	((FreezeFrameCurrent.DTC_Code & 0xFF00)>>8) | ((FreezeFrameCurrent.DTC_Code & 0x00FF)<<8) |
+// 												(((FreezeFrameCurrent.EngineRPM & 0xFF00)>>8)<<16) | ((FreezeFrameCurrent.EngineRPM & 0x00FF)<<24);
+// 		*((uint32_t*)OBDFreeze.dataFLASH+1) = 	FreezeFrameCurrent.MILDistanceWError;
+// 		*((uint32_t*)OBDFreeze.dataFLASH+2) = 	FreezeFrameCurrent.EngineTemperature | (FreezeFrameCurrent.ThrottlePosition<<8) |
+// 												(FreezeFrameCurrent.VehicleSpeed<<16) | (FreezeFrameCurrent.PowerONCyclesWOError<<24);
+// 		*((uint32_t*)OBDFreeze.dataFLASH+3) =   FreezeFrameCurrent.Active_DTC | (FreezeFrameCurrent.Active_FreezeFrame<<8) | 0x55550000;
+// 		*((uint32_t*)OBDFreeze.dataFLASH+4) = 	0x55555555;
+// 		SecureFlashWrite(OBDFreeze);
+// 		OBDFlashStore=0;
+// 	}
+
 
 
 
